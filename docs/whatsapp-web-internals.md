@@ -71,11 +71,12 @@ startWAWebVoipCall(wid, isVideo, callFromUi = 0, r = 0, callId = null, { entryTr
 ```js
 const stack = await require('WAWebVoipStackInterface').getVoipStackInterface();   // stack.type === 'web'
 await stack.acceptCall(audioEnabled /* true */, videoEnabled /* false */);
-await stack.rejectCall();
+await stack.rejectCallWithEndReason(require('WAWebVoipWaCallEnums').RejectEndReason.Self /* 2 */);   // since 2026-12 (was rejectCall())
 await stack.endCall(require('WAWebVoipSignalingEnums').EndCallReason.Self /* 2 */, true);
 ```
 
-These are the calls WhatsApp's own buttons make (`useWAWebVoipCallHandlers`). Before accepting,
+These are the calls WhatsApp's own buttons make (`useWAWebVoipCallHandlers`). Checked on 2.3000.1057137051 (2026-12-09): `rejectCall()` is gone from the stack; the decline button calls
+`rejectCallWithEndReason(RejectEndReason.Self)` (`RejectEndReason`: `Self 2, MicPermissionDenied 5, CameraPermissionDenied 6`). Before accepting,
 the UI also calls `WAWebCallRingtone.stopCallRingtone()` and
 `WAWebVoipAcquireMediaStream.checkVoipDevicePermissions(wantVideo, call)`; wa2sip does the same.
 `EndCallReason`: `Unknown 0, Timeout 1, Self 2, RejectDoNotDisturb 3, RejectBlocked 4,

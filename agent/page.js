@@ -247,7 +247,17 @@ function installPageApi() {
         const call = activeCall(callId);
         call.userEndedCall = true;
         const s = await stack();
-        await s.rejectCall();
+        // WhatsApp Web 2.3000.105x (2026-12) replaced rejectCall() with rejectCallWithEndReason(RejectEndReason.Self),
+        // which is what its own decline button calls (useWAWebVoipCallHandlers). Keep the old name for older builds.
+        if (typeof s.rejectCallWithEndReason === 'function') {
+            const WE = R('WAWebVoipWaCallEnums');
+            const self = WE && WE.RejectEndReason && WE.RejectEndReason.Self !== undefined ? WE.RejectEndReason.Self : 2;
+            await s.rejectCallWithEndReason(self);
+        } else if (typeof s.rejectCall === 'function') {
+            await s.rejectCall();
+        } else {
+            throw fail('unsupported', 'WhatsApp Web has no way to decline a call (rejectCallWithEndReason missing)');
+        }
         return true;
     }
 

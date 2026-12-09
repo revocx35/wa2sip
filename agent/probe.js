@@ -19,7 +19,7 @@ const REQUIRED = {
     WAWebVoipStackInterface: ['getVoipStackInterface'],
     WAWebVoipAcquireMediaStream: ['checkVoipDevicePermissions'],
     WAWebVoipSignalingEnums: ['EndCallReason'],
-    WAWebVoipWaCallEnums: ['CallState'],
+    WAWebVoipWaCallEnums: ['CallState', 'RejectEndReason'],
     WAWebWamEnumCallFromUi: ['CALL_FROM_UI'],
     WAWebCallRingtone: ['stopCallRingtone'],
     WAWebWidFactory: ['createWid'],

@@ -49,7 +49,7 @@ On the dev LXC run heavy jobs through `/usr/local/bin/heavy`. e2e and audio loop
 - Commit credentials, phone numbers, IPs of the owner's network (they go in git-ignored `CLAUDE.local.md`).
 - Test-call real WhatsApp contacts on the owner's deployment. Inspect over CDP read-only.
 - Use `client.logout()`/`client.destroy()` for unlinking (they close the browser).
-- Decline (`rejectCall`) a WhatsApp call wa2sip never accepted, or decline an accepted one (use `endCall`).
+- Decline (`rejectCallWithEndReason`, formerly `rejectCall`) a WhatsApp call wa2sip never accepted, or decline an accepted one (use `endCall`).
 - Restart the production container as the first diagnostic step: read logs, kernel log, the live tab.
 
 ## Gotchas

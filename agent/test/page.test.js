@@ -40,13 +40,14 @@ function setup() {
     const stack = {
         type: 'web',
         accepted: [],
-        rejected: 0,
+        rejected: [],
         ended: [],
         async acceptCall(audio, video) {
             this.accepted.push([audio, video]);
         },
-        async rejectCall() {
-            this.rejected++;
+        // current builds (2026-12): rejectCall() is gone
+        async rejectCallWithEndReason(reason) {
+            this.rejected.push(reason);
         },
         async endCall(reason, x) {
             this.ended.push([reason, x]);
@@ -215,7 +216,16 @@ test('accept, reject and hang up go through the VoIP stack', async () => {
         await api.api.hangup('IN3');
         assert.deepStrictEqual(stack.ended, [[2, true]]);
         await api.api.reject(null);
-        assert.strictEqual(stack.rejected, 1);
+        assert.deepStrictEqual(stack.rejected, [2]); // RejectEndReason.Self
+        // older builds only had rejectCall()
+        delete stack.rejectCallWithEndReason;
+        stack.rejectCall = async function () {
+            this.rejected.push('legacy');
+        };
+        await api.api.reject(null);
+        assert.deepStrictEqual(stack.rejected, [2, 'legacy']);
+        delete stack.rejectCall;
+        await assert.rejects(api.api.reject(null), (e) => e.code === 'unsupported');
     } finally {
         api.stop();
     }

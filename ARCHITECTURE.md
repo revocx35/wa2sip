@@ -146,7 +146,7 @@ has the details and how to re-check them.
 | observe | poll (200 ms) `WAWebCallCollection` (`getModelsArray()` + `activeCall`); emit a snapshot when a model's `getState()` changes or it disappears |
 | dial | resolve the target (`WAWebQueryExistsJob.queryPhoneExists('+<digits>')` or `WAWebWidFactory.createWid(id)`), then `WAWebVoipStartCall.startWAWebVoipCall(wid, false, CALL_FROM_UI.CONVERSATION, 0, null, {entryTrust: 'user_gesture'})`; wait for `activeCall.outgoing` |
 | accept | `WAWebCallRingtone.stopCallRingtone()`, `WAWebVoipAcquireMediaStream.checkVoipDevicePermissions(false, call)`, then `(await WAWebVoipStackInterface.getVoipStackInterface()).acceptCall(true /*audio*/, false /*video*/)` |
-| reject | `stack.rejectCall()` |
+| reject | `stack.rejectCallWithEndReason(RejectEndReason.Self)` (since 2026-12; `rejectCall()` on older builds) |
 | hang up | `stack.endCall(EndCallReason.Self /*2*/, true)` |
 
 This mirrors what WhatsApp Web's own buttons do (`useWAWebVoipCallHandlers`, `WAWebExecApiCmdNewCall`).
@@ -309,7 +309,7 @@ sequenceDiagram
   Asterisk replaces From with the endpoint's own callerid **unless** the endpoint has
   `trust_id_inbound=yes` (FreePBX: *Trust RPID/PAI*). The e2e test PBX shows both behaviours.
 - Cleanup never declines a call we didn't accept (`accepted` flag); an accepted call is hung up
-  with `endCall`, never `rejectCall`.
+  with `endCall`, never the reject call.
 
 ### 5.3 Integration calls (telerouter, `integration.py`)
 
